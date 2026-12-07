@@ -96,7 +96,8 @@ namespace SkillFramework.Editor
             SerializedProperty clips = serializedConfig.FindProperty(BuffConfig.ClipsPropertyName);
             DrawToolbar(clips);
             DrawTimeline(clips);
-            inspectorScroll = EditorGUILayout.BeginScrollView(inspectorScroll, GUILayout.MinHeight(90f));
+            // IMGUI 会为 MinHeight 补齐同值的最大高度，导致滚动区无法纵向拉伸。
+            inspectorScroll = EditorGUILayout.BeginScrollView(inspectorScroll, GUILayout.ExpandHeight(true));
             DrawInspector(clips);
             DrawPreviewStatus();
             EditorGUILayout.EndScrollView();
