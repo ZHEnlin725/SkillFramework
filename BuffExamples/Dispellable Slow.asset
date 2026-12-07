@@ -1,0 +1,55 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5ed3582adc071994da5ca70147d25bbd, type: 3}
+  m_Name: Dispellable Slow
+  m_EditorClassIdentifier: Assembly-CSharp::SkillFramework.BuffConfig
+  BuffId: 10003
+  DurationFrames: 120
+  MaxStacks: 1
+  StackPolicy: 1
+  ShareStacksAcrossSources: 0
+  clipConfigs:
+  - rid: 1
+  - rid: 2
+  - rid: 3
+  legacyClips: []
+  references:
+    version: 2
+    RefIds:
+    - rid: 1
+      type: {class: AttributeBuffClipConfig, ns: SkillFramework, asm: Assembly-CSharp}
+      data:
+        Trigger: 0
+        StartFrame: 0
+        DurationFrames: 120
+        UntilBuffEnds: 1
+        IntervalFrames: 0
+        Amount: -0.3
+        Key: MoveSpeed
+    - rid: 2
+      type: {class: EffectBuffClipConfig, ns: SkillFramework, asm: Assembly-CSharp}
+      data:
+        Trigger: 0
+        StartFrame: 0
+        DurationFrames: 120
+        UntilBuffEnds: 1
+        IntervalFrames: 0
+        Key: Slow
+    - rid: 3
+      type: {class: EventBuffClipConfig, ns: SkillFramework, asm: Assembly-CSharp}
+      data:
+        Trigger: 2
+        StartFrame: 0
+        DurationFrames: 1
+        UntilBuffEnds: 0
+        IntervalFrames: 0
+        Key: Slow dispelled
