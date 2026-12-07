@@ -1583,6 +1583,7 @@ namespace SkillFramework.Editor
             return nodeConfig switch
             {
                 ConditionSkillNodeConfig => new Color(0.28f, 0.58f, 0.98f),
+                ComboSkillNodeConfig => new Color(0.92f, 0.78f, 0.30f),
                 DecoratorSkillNodeConfig => new Color(0.45f, 0.45f, 0.85f),
                 CompositeSkillNodeConfig => new Color(0.55f, 0.75f, 0.45f),
                 SkillDamageNodeConfig => new Color(0.92f, 0.32f, 0.32f),

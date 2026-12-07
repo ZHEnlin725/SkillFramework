@@ -7,6 +7,7 @@ namespace SkillFramework
             return config switch
             {
                 AlwaysSkillConditionConfig alwaysConfig => new AlwaysSkillCondition(alwaysConfig),
+                InputPressedSkillConditionConfig inputConfig => new InputPressedSkillCondition(inputConfig),
                 RandomChanceSkillConditionConfig randomChanceConfig =>
                     new RandomChanceSkillCondition(randomChanceConfig),
                 NotSkillConditionConfig notConfig => new NotSkillCondition(notConfig),

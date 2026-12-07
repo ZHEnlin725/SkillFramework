@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 
 namespace SkillFramework
@@ -14,6 +15,7 @@ namespace SkillFramework
 
         private readonly List<ISkillNode> nodes;
         private readonly int durationFrames;
+        private bool stopping;
 
         public Skill(SkillConfig config, SkillContext context)
         {
@@ -28,35 +30,46 @@ namespace SkillFramework
 
         public bool CanUse()
         {
-            return !IsPlaying && !IsCoolingDown;
+            return !IsPlaying && !IsCoolingDown && !stopping;
         }
 
-        public bool Play()
+        public void Play()
         {
-            if (!CanUse())
-            {
-                return false;
-            }
-
             Reset();
             CurrentFrameId = 0;
             Context.CurrentFrameId = 0;
             Context.ClearNodeResults();
             IsPlaying = true;
             RemainingCooldownFrames = CooldownFrames;
-            return true;
         }
 
         public void Stop()
         {
+            if (!IsPlaying)
+                return;
+
             IsPlaying = false;
+            stopping = true;
+            try
+            {
+                foreach (ISkillNode node in nodes)
+                    (node as SkillNode)?.Interrupt(Context);
+            }
+            finally
+            {
+                stopping = false;
+            }
         }
 
         public void Reset()
         {
-            IsPlaying = false;
+            if (stopping)
+                return;
+
+            Stop();
             CurrentFrameId = 0;
             Context.CurrentFrameId = 0;
+            Context.HasPendingCombo = false;
 
             for (int i = 0; i < nodes.Count; i++)
             {
@@ -66,22 +79,20 @@ namespace SkillFramework
 
         public void Tick()
         {
-            if (IsPlaying)
+            if (!IsPlaying) return;
+            Context.CurrentFrameId = CurrentFrameId++;
+
+            var allFinished = true;
+            for (int i = 0; i < nodes.Count && IsPlaying; i++)
             {
-                Context.CurrentFrameId = CurrentFrameId++;
+                nodes[i].Tick(Context);
+                if (!nodes[i].IsFinished)
+                    allFinished = false;
+            }
 
-                var allFinished = true;
-                for (int i = 0; i < nodes.Count; i++)
-                {
-                    nodes[i].Tick(Context);
-                    if (!nodes[i].IsFinished) 
-                        allFinished = false;
-                }
-
-                if (allFinished || CurrentFrameId >= durationFrames)
-                {
-                    Stop();
-                }
+            if (allFinished || CurrentFrameId >= durationFrames)
+            {
+                Stop();
             }
         }
 
@@ -93,7 +104,7 @@ namespace SkillFramework
             }
 
             RemainingCooldownFrames--;
-            if (RemainingCooldownFrames <= 0)
+            if (RemainingCooldownFrames <= 0 && !IsPlaying)
             {
                 Reset();
             }

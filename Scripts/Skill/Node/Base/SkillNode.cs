@@ -1,5 +1,5 @@
+using System;
 using System.Collections.Generic;
-using UnityEngine;
 
 namespace SkillFramework
 {
@@ -38,7 +38,7 @@ namespace SkillFramework
 
         public void Tick(SkillContext context)
         {
-            if (!enabled || state == NodeState.Finished)
+            if (!enabled || state == NodeState.Finished || context.HasPendingCombo)
             {
                 return;
             }
@@ -65,6 +65,9 @@ namespace SkillFramework
                     OnTick(context);
                 }
 
+                if (context.HasPendingCombo)
+                    return;
+
                 if (state == NodeState.Running &&
                     diffFrameId >= durationFrames)
                 {
@@ -77,7 +80,6 @@ namespace SkillFramework
                 exitCalled = true;
                 OnExit(context);
             }
-
         }
 
         protected void SetFinished()
@@ -89,6 +91,7 @@ namespace SkillFramework
         {
             return state == NodeState.Waiting &&
                    context != null &&
+                   !context.HasPendingCombo &&
                    context.CurrentFrameId >= startFrameId &&
                    AreDependenciesSatisfied(context);
         }
@@ -97,6 +100,17 @@ namespace SkillFramework
         {
             state = NodeState.Waiting;
             exitCalled = false;
+        }
+
+        internal virtual void Interrupt(SkillContext context)
+        {
+            // 未进入的节点没有资源需要清理，已经退出的节点也不会重复通知。
+            if (state == NodeState.Waiting || exitCalled)
+                return;
+
+            state = NodeState.Finished;
+            exitCalled = true;
+            OnExit(context);
         }
 
         private bool AreDependenciesSatisfied(SkillContext context)

@@ -43,6 +43,7 @@ namespace SkillFramework
                 SwitchSkillNodeConfig switchConfig => new SwitchSkillNode(switchConfig),
                 SkillDamageNodeConfig damageConfig => new SkillDamageNode(damageConfig),
                 ApplyBuffSkillNodeConfig buffConfig => new ApplyBuffSkillNode(buffConfig),
+                ComboSkillNodeConfig comboConfig => new ComboSkillNode(comboConfig),
                 RangeDetectionSkillNodeConfig rangeDetectionConfig => new RangeDetectionSkillNode(rangeDetectionConfig),
                 MovementSkillNodeConfig movementConfig => new MovementSkillNode(movementConfig),
                 PlayAnimationSkillNodeConfig playAnimationConfig => new PlayAnimationSkillNode(playAnimationConfig),

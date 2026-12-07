@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 
 namespace SkillFramework
@@ -24,6 +25,14 @@ namespace SkillFramework
         }
 
         protected IReadOnlyList<ISkillNode> Children => children;
+
+        internal override void Interrupt(SkillContext context)
+        {
+            foreach (ISkillNode child in children)
+                (child as SkillNode)?.Interrupt(context);
+
+            base.Interrupt(context);
+        }
 
         public override void Reset()
         {

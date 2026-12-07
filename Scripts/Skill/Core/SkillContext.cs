@@ -12,6 +12,9 @@ namespace SkillFramework
         public ISkillEffectPlayer EffectPlayer { get; set; }
         public ISkillMovementController MovementController { get; set; }
         public ISkillValueProvider ValueProvider { get; set; }
+        public ISkillInputSource InputSource { get; set; }
+        public SkillContainer SkillContainer { get; internal set; }
+        internal bool HasPendingCombo { get; set; }
 
         private readonly Dictionary<int, object> nodeResults = new();
 
@@ -60,6 +63,8 @@ namespace SkillFramework
                 EffectPlayer = effectPlayer;
             if (owner is ISkillMovementController movementController)
                 MovementController = movementController;
+            if (owner is ISkillInputSource inputSource)
+                InputSource = inputSource;
         }
     }
 }

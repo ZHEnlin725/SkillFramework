@@ -139,10 +139,13 @@ namespace SkillFramework.Editor
             }
         }
 
-        private static void DrawTimingFields(Rect rowRect, SerializedProperty property)
+        protected virtual bool ShowIntervalField => true;
+
+        private void DrawTimingFields(Rect rowRect, SerializedProperty property)
         {
             const float spacing = 3f;
-            float columnWidth = Mathf.Max(0f, (rowRect.width - spacing * 2f) / 3f);
+            int columns = ShowIntervalField ? 3 : 2;
+            float columnWidth = Mathf.Max(0f, (rowRect.width - spacing * (columns - 1)) / columns);
             float oldLabelWidth = EditorGUIUtility.labelWidth;
             EditorGUIUtility.labelWidth = 54f;
 
@@ -156,10 +159,13 @@ namespace SkillFramework.Editor
                     new Rect(rowRect.x + columnWidth + spacing, rowRect.y, columnWidth, rowRect.height),
                     property.FindPropertyRelative("DurationFrames"),
                     "Duration");
-                DrawTimingField(
-                    new Rect(rowRect.x + (columnWidth + spacing) * 2f, rowRect.y, columnWidth, rowRect.height),
-                    property.FindPropertyRelative("IntervalFrames"),
-                    "Interval");
+                if (ShowIntervalField)
+                {
+                    DrawTimingField(
+                        new Rect(rowRect.x + (columnWidth + spacing) * 2f, rowRect.y, columnWidth, rowRect.height),
+                        property.FindPropertyRelative("IntervalFrames"),
+                        "Interval");
+                }
             }
             finally
             {

@@ -5,46 +5,55 @@ namespace SkillFramework
 {
     public sealed class SkillRunner : MonoBehaviour
     {
-        private readonly List<Skill> activeSkills = new List<Skill>();
-        private readonly List<Skill> cooldownSkills = new List<Skill>();
+        private readonly List<Skill> activeSkills = new();
+        private readonly List<Skill> cooldownSkills = new();
 
         public bool Play(Skill skill)
         {
-            if (skill == null || skill.IsCoolingDown)
-            {
+            if (!skill.CanUse())
                 return false;
-            }
+            
             skill.Play();
-            activeSkills.Add(skill);
-            if (skill.IsCoolingDown)
+            if (!activeSkills.Contains(skill))
+                activeSkills.Add(skill);
+            if (skill.IsCoolingDown && !cooldownSkills.Contains(skill))
                 cooldownSkills.Add(skill);
             return true;
         }
-
+        
         private void Update()
         {
+            int cooldownCount = cooldownSkills.Count;
             UpdateActiveSkills();
-            UpdateCooldownSkills();
+            UpdateCooldownSkills(cooldownCount);
         }
 
         private void UpdateActiveSkills()
         {
+            // 本次迭代中新释放的技能留到下一帧推进。
             for (int i = activeSkills.Count - 1; i >= 0; i--)
             {
-                activeSkills[i].Tick();
+                Skill skill = activeSkills[i];
+                try
+                {
+                    skill.Tick();
+                }
+                finally
+                {
+                    if (!skill.IsPlaying)
+                        activeSkills.RemoveAt(i);
+                }
             }
         }
-
-        private void UpdateCooldownSkills()
+        
+        private void UpdateCooldownSkills(int count)
         {
-            for (int i = cooldownSkills.Count - 1; i >= 0; i--)
+            for (int i = count - 1; i >= 0; i--)
             {
-                cooldownSkills[i].UpdateCooldown();
-
-                if (!cooldownSkills[i].IsCoolingDown)
-                {
+                Skill skill = cooldownSkills[i];
+                skill.UpdateCooldown();
+                if (!skill.IsCoolingDown)
                     cooldownSkills.RemoveAt(i);
-                }
             }
         }
     }
